@@ -1,0 +1,115 @@
+erDiagram
+    category ||--o{ category : "parent"
+    category ||--o{ product : "category_id"
+
+    supplier ||--o{ receipt : "supplier_id"
+    warehouse ||--o{ receipt : "warehouse_id"
+    receipt ||--|{ receipt_item : "receipt_id"
+    product ||--o{ receipt_item : "product_id"
+
+    customer ||--o{ shipment : "customer_id"
+    warehouse ||--o{ shipment : "warehouse_id"
+    shipment ||--|{ shipment_item : "shipment_id"
+    product ||--o{ shipment_item : "product_id"
+
+    movement_type ||--o{ movement : "movement_type_id"
+    product ||--o{ movement : "product_id"
+    warehouse ||--o{ movement : "warehouse_id"
+    supplier |o--o{ movement : "supplier_id"
+    customer |o--o{ movement : "customer_id"
+    receipt_item |o--o| movement : "receipt_item_id"
+    shipment_item |o--o| movement : "shipment_item_id"
+
+    warehouse ||--o{ stock_balance : "warehouse_id"
+    product ||--o{ stock_balance : "product_id"
+
+    category {
+        int category_id PK
+        int parent_category_id FK
+        varchar name
+    }
+    product {
+        int product_id PK
+        varchar sku
+        varchar name
+        int category_id FK
+        numeric purchase_price
+        numeric sale_price
+        numeric min_stock_qty
+        timestamptz modified_at
+    }
+    supplier {
+        int supplier_id PK
+        varchar name
+        varchar inn
+        smallint lead_time_days
+        timestamptz modified_at
+    }
+    customer {
+        int customer_id PK
+        varchar name
+        varchar inn
+        timestamptz modified_at
+    }
+    warehouse {
+        int warehouse_id PK
+        varchar code
+        varchar name
+        varchar city
+    }
+    receipt {
+        bigint receipt_id PK
+        varchar doc_number
+        int supplier_id FK
+        int warehouse_id FK
+        timestamptz receipt_dt
+        varchar status
+    }
+    receipt_item {
+        bigint receipt_item_id PK
+        bigint receipt_id FK
+        int product_id FK
+        numeric quantity
+        numeric unit_price
+    }
+    shipment {
+        bigint shipment_id PK
+        varchar doc_number
+        int customer_id FK
+        int warehouse_id FK
+        timestamptz shipment_dt
+        varchar status
+    }
+    shipment_item {
+        bigint shipment_item_id PK
+        bigint shipment_id FK
+        int product_id FK
+        numeric quantity
+        numeric unit_price
+    }
+    movement_type {
+        smallint movement_type_id PK
+        varchar code
+        smallint direction
+    }
+    movement {
+        bigint movement_id PK
+        timestamptz movement_dt
+        smallint movement_type_id FK
+        int product_id FK
+        int warehouse_id FK
+        numeric quantity
+        numeric unit_price
+        int supplier_id FK
+        int customer_id FK
+        bigint receipt_item_id FK
+        bigint shipment_item_id FK
+        timestamptz created_at
+        timestamptz modified_at
+    }
+    stock_balance {
+        int warehouse_id PK
+        int product_id PK
+        numeric quantity
+        timestamptz modified_at
+    }
